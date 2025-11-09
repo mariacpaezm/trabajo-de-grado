@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>MiNuevaVidaQuébec - MVP</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      max-width: 900px;
+      margin-inline: auto;
+    }
+    header {
+      padding: 16px;
+      border-bottom: 1px solid #ddd;
+    }
+    h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+    nav {
+      margin-top: 8px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button {
+      padding: 6px 10px;
+      border: 1px solid #ccc;
+      background: #f7f7f7;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    button.active {
+      border-color: #000;
+      font-weight: bold;
+    }
+    section {
+      padding: 16px;
+      border-bottom: 1px solid #eee;
+    }
+    .resource {
+      border: 1px solid #eee;
+      padding: 8px;
+      margin-bottom: 6px;
+      border-radius: 4px;
+    }
+    .badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      margin-left: 4px;
+    }
+    .task {
+      margin-bottom: 4px;
+    }
+    .progress {
+        
+      margin-top: 6px;
+      font-size: 12px;
+    }
+    .lang-select {
+      margin-top: 8px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>MiNuevaVidaQuébec</h1>
+    <div class="lang-select">
+      Idioma (visual): 
+      <select id="lang">
+        <option value="es">Español</option>
+        <option value="fr">Français</option>
+        <option value="en">English</option>
+      </select>
+      <span style="font-size:11px;">(MVP demostrativo)</span>
+    </div>
+    <nav>
+      <button id="btn-recursos" class="active">Recursos</button>
+      <button id="btn-checklist">Checklist integración</button>
+      <button id="btn-ayuda">Ayuda rápida</button>
+    </nav>
+  </header>
+
+  <!-- Recursos -->
+  <section id="sec-recursos">
+    <h2>Recursos esenciales</h2>
+    <p>Selecciona una categoría:</p>
+    <div id="filtros"></div>
+    <div id="lista-recursos"></div>
+  </section>
+
+  <!-- Checklist -->
+  <section id="sec-checklist" style="display:none;">
+    <h2>Checklist de integración</h2>
+    <p>Marca los pasos que ya completaste.</p>
+    <div id="lista-checklist"></div>
+    <div id="progreso" class="progress"></div>
+  </section>
+
+  <!-- Ayuda rápida -->
+  <section id="sec-ayuda" style="display:none;">
+    <h2>Ayuda rápida</h2>
+    <p>Si necesitas apoyo inmediato, puedes acudir a:</p>
+    <ul>
+      <li>911 – Emergencias</li>
+      <li>Info-Social 811 – Apoyo psicológico y social</li>
+      <li>MIFI – Información oficial para inmigrantes</li>
+      <li>Organizaciones comunitarias locales</li>
+    </ul>
+  </section>
+
+  <script>
+    // Datos mínimos de ejemplo (MVP)
+    const categorias = [
+      { id: "todos", nombre: "Todos" },
+      { id: "legal", nombre: "Legal y derechos" },
+      { id: "empleo", nombre: "Empleo" },
+      { id: "vivienda", nombre: "Vivienda" },
+      { id: "salud", nombre: "Salud y apoyo" }
+    ];
+
+    const recursos = [
+      {
+        titulo: "Información oficial MIFI",
+        descripcion: "Derechos, deberes y programas para nuevos inmigrantes.",
+        categoria: "legal",
+        url: "https://www.quebec.ca/immigration",
+        ciudad: "Québec"
+      },
+      {
+        titulo: "Portales de empleo en Québec",
+        descripcion: "Enlaces a sitios oficiales para búsqueda de trabajo.",
+        categoria: "empleo",
+        url: "https://www.jobbank.gc.ca/",
+        ciudad: "Provincia de Québec"
+      },
+      {
+        titulo: "Guía de vivienda segura",
+        descripcion: "Recomendaciones para evitar estafas y encontrar alojamiento.",
+        categoria: "vivienda",
+        url: "#",
+        ciudad: "Todas"
+      },
+      {
+        titulo: "Clínicas y servicios comunitarios",
+        descripcion: "Puntos de atención en salud y apoyo social.",
+        categoria: "salud",
+        url: "#",
+        ciudad: "Québec / Montréal"
+      }
+    ];
+
+    const checklistItems = [
+      { id: 1, texto: "Abrir cuenta bancaria", done: false },
+      { id: 2, texto: "Inscribirse a cursos de francés (francisation)", done: false },
+      { id: 3, texto: "Registrar dirección ante autoridades correspondientes", done: false },
+      { id: 4, texto: "Conocer clínicas y servicios de salud cercanos", done: false },
+      { id: 5, texto: "Crear CV adaptado a Québec", done: false }
+    ];
+
+    // Navegación simple
+    const btnRecursos = document.getElementById("btn-recursos");
+    const btnChecklist = document.getElementById("btn-checklist");
+    const btnAyuda = document.getElementById("btn-ayuda");
+    const secRecursos = document.getElementById("sec-recursos");
+    const secChecklist = document.getElementById("sec-checklist");
+    const secAyuda = document.getElementById("sec-ayuda");
+
+    function showSection(sec) {
+      secRecursos.style.display = sec === "recursos" ? "block" : "none";
+      secChecklist.style.display = sec === "checklist" ? "block" : "none";
+      secAyuda.style.display = sec === "ayuda" ? "block" : "none";
+
+      btnRecursos.classList.toggle("active", sec === "recursos");
+      btnChecklist.classList.toggle("active", sec === "checklist");
+      btnAyuda.classList.toggle("active", sec === "ayuda");
+    }
+
+    btnRecursos.onclick = () => showSection("recursos");
+    btnChecklist.onclick = () => showSection("checklist");
+    btnAyuda.onclick = () => showSection("ayuda");
+
+    // Render filtros de categorías
+    const filtrosDiv = document.getElementById("filtros");
+    const listaRecursosDiv = document.getElementById("lista-recursos");
+
+    function renderFiltros() {
+      filtrosDiv.innerHTML = "";
+      categorias.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.textContent = cat.nombre;
+        btn.onclick = () => renderRecursos(cat.id);
+        filtrosDiv.appendChild(btn);
+      });
+    }
+
+    function renderRecursos(categoriaId = "todos") {
+      listaRecursosDiv.innerHTML = "";
+      const filtrados = recursos.filter(r =>
+        categoriaId === "todos" ? true : r.categoria === categoriaId
+      );
+
+      filtrados.forEach(r => {
+        const div = document.createElement("div");
+        div.className = "resource";
+        div.innerHTML = `
+          <strong>${r.titulo}</strong>
+          <span class="badge">${r.categoria}</span><br/>
+          <small>${r.ciudad}</small><br/>
+          <span>${r.descripcion}</span><br/>
+          <a href="${r.url}" target="_blank">Ver más</a>
+        `;
+        listaRecursosDiv.appendChild(div);
+      });
+
+      if (filtrados.length === 0) {
+        listaRecursosDiv.innerHTML = "<p>No hay recursos en esta categoría.</p>";
+      }
+    }
+
+    // Checklist
+    const listaChecklistDiv = document.getElementById("lista-checklist");
+    const progresoDiv = document.getElementById("progreso");
+
+    function renderChecklist() {
+      listaChecklistDiv.innerHTML = "";
+      let completadas = 0;
+      checklistItems.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "task";
+        const input = document.createElement("input");
+        input.type = "checkbox";
+        input.checked = item.done;
+        input.onchange = () => {
+          item.done = input.checked;
+          renderChecklist();
+        };
+        const label = document.createElement("label");
+        label.textContent = " " + item.texto;
+        div.appendChild(input);
+        div.appendChild(label);
+        listaChecklistDiv.appendChild(div);
+        if (item.done) completadas++;
+      });
+      const total = checklistItems.length;
+      const porcentaje = Math.round((completadas / total) * 100);
+      progresoDiv.textContent = `Progreso: ${completadas}/${total} tareas completadas (${porcentaje}%)`;
+    }
+
+    // Idioma (visual, no real traducción en MVP)
+    const langSelect = document.getElementById("lang");
+    langSelect.onchange = () => {
+      // Aquí podrías cambiar textos si amplías el MVP.
+      alert("Cambio de idioma simulado para el MVP.");
+    };
+
+    // Inicializar
+    renderFiltros();
+    renderRecursos("todos");
+    renderChecklist();
+  </script>
+</body>
+</html>
